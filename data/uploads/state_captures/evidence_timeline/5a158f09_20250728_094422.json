@@ -1,0 +1,25 @@
+{
+  "capture_id": "5a158f09_20250728_094422",
+  "url": "https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr",
+  "timestamp": "2025-07-28T09:44:22.110392",
+  "capture_type": "clone",
+  "threat_id": 1,
+  "profile_id": null,
+  "screenshot": null,
+  "web_clone": {
+    "clone_name": "capture_5a158f09_20250728_094422",
+    "original_url": "https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr",
+    "start_time": "2025-07-28T09:44:22.110666",
+    "clone_dir": "/app/uploads/state_captures/web_clones/capture_5a158f09_20250728_094422",
+    "success": false,
+    "error": "Failed to clone website https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr: 400 Client Error: Bad Request for url: https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr",
+    "files_downloaded": 0,
+    "total_size": 0,
+    "metadata": {},
+    "end_time": "2025-07-28T09:44:22.275080"
+  },
+  "success": false,
+  "errors": [
+    "Web clone failed: Failed to clone website https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr: 400 Client Error: Bad Request for url: https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr"
+  ]
+}

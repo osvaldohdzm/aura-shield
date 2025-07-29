@@ -1,0 +1,15 @@
+Aura Shield Backup Information
+==============================
+Backup Date: 07/21/2025 19:29:58
+Backup Name: aura_shield_backup_20250721_192958
+Database File: aura_shield.db
+Uploads Directory: uploads/
+Configuration: docker-compose.yml, backend_app/
+
+Restore Instructions:
+1. Stop containers: nerdctl stop aura_shield_frontend aura_shield_backend
+2. Remove containers: nerdctl rm aura_shield_frontend aura_shield_backend
+3. Copy database: Copy-Item aura_shield_backup_20250721_192958/aura_shield.db ./data/db/
+4. Copy uploads: Copy-Item aura_shield_backup_20250721_192958/uploads/* ./data/uploads/ -Recurse
+5. Start containers: nerdctl compose up -d
+

@@ -1,0 +1,21 @@
+CURRICULUM VITAE - Test User Documents
+
+INFORMACIÓN PERSONAL:
+- Nombre: Test User Documents
+- Email: docs.test@example.com
+- Teléfono: +1-555-0123
+
+EXPERIENCIA LABORAL:
+- 2020-2024: Senior Developer en Tech Corp
+- 2018-2020: Junior Developer en StartupXYZ
+
+EDUCACIÓN:
+- 2018: Licenciatura en Ciencias de la Computación
+- Universidad Tecnológica
+
+HABILIDADES:
+- Python, JavaScript, React
+- FastAPI, SQLAlchemy
+- Docker, Git
+
+Este es un documento de prueba para el sistema de gestión de documentos de Aura Shield.

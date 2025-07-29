@@ -1,0 +1,11 @@
+{
+  "full_name": "Test Frontend User",
+  "main_email": "frontend.test@example.com",
+  "password": "testpassword123",
+  "category": "Infiltered",
+  "phone_number": "555-0199",
+  "date_of_birth": "1995-01-01",
+  "facebook_link": "https://facebook.com/frontendtest",
+  "twitter_link": "https://twitter.com/frontendtest",
+  "instagram_link": "https://instagram.com/frontendtest"
+}

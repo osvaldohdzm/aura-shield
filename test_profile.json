@@ -1,0 +1,8 @@
+{
+  "full_name": "John Doe",
+  "main_email": "test.user@example.com",
+  "password": "testpass123",
+  "category": "Infiltered",
+  "phone_number": "+1-555-0123",
+  "address": "123 Main St, Anytown, USA"
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "full_name": "María García",
+    "main_email": "maria.garcia@example.com",
+    "password": "password123",
+    "category": "Infiltered",
+    "phone_number": "+1-555-0124",
+    "address": "456 Oak Ave, Ciudad, País",
+    "facebook_link": "https://facebook.com/maria.garcia",
+    "twitter_link": "https://twitter.com/mariagarcia",
+    "instagram_link": "https://instagram.com/maria_garcia",
+    "date_of_birth": "1988-03-22",
+    "username": "mariagarcia88"
+  },
+  {
+    "full_name": "Carlos López",
+    "main_email": "carlos.lopez@example.com",
+    "password": "password456",
+    "category": "Impostor",
+    "phone_number": "+1-555-0125",
+    "address": "789 Pine St, Ciudad, País",
+    "facebook_link": "https://facebook.com/carlos.lopez",
+    "twitter_link": "https://twitter.com/carloslopez",
+    "instagram_link": "https://instagram.com/carlos_lopez",
+    "date_of_birth": "1992-07-10",
+    "username": "carloslopez92"
+  },
+  {
+    "full_name": "Ana Rodríguez",
+    "main_email": "ana.rodriguez@example.com",
+    "password": "password789",
+    "category": "Archived",
+    "phone_number": "+1-555-0126",
+    "address": "321 Elm Dr, Ciudad, País",
+    "facebook_link": "https://facebook.com/ana.rodriguez",
+    "twitter_link": "https://twitter.com/anarodriguez",
+    "instagram_link": "https://instagram.com/ana_rodriguez",
+    "date_of_birth": "1985-11-05",
+    "username": "anarodriguez85"
+  }
+]

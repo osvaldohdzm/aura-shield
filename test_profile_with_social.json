@@ -1,0 +1,13 @@
+{
+  "full_name": "Juan Pérez",
+  "main_email": "juan.perez@example.com",
+  "password": "password123",
+  "category": "Infiltered",
+  "phone_number": "+1-555-0123",
+  "address": "123 Main St, Ciudad, País",
+  "facebook_link": "https://facebook.com/juan.perez",
+  "twitter_link": "https://twitter.com/juanperez",
+  "instagram_link": "https://instagram.com/juan_perez",
+  "date_of_birth": "1990-05-15",
+  "username": "juanperez90"
+}

@@ -1,0 +1,84 @@
+services:
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile.simple
+    container_name: aura_shield_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - aura_shield_data:/app/uploads
+      - aura_shield_db:/app/db
+    environment:
+      - DATABASE_URL=sqlite:///./db/aura_shield.db
+      - PYTHONPATH=/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      aura_shield_network:
+        aliases:
+          - backend
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aura_shield_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - aura_shield_network
+
+  # Development service for frontend with hot reload (optional)
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: aura_shield_frontend_dev
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - backend
+    networks:
+      - aura_shield_network
+    profiles:
+      - dev
+
+networks:
+  aura_shield_network:
+    driver: bridge
+
+volumes:
+  aura_shield_data:
+    driver: local
+    name: aura_shield_data
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/uploads
+  aura_shield_db:
+    driver: local
+    name: aura_shield_db
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/db

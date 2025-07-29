@@ -1,0 +1,6 @@
+# Netscape HTTP Cookie File
+# This is a generated file! Do not edit.
+
+.example.com	TRUE	/	FALSE	1735689600	session_id	abc123def456
+.example.com	TRUE	/	FALSE	1735689600	user_token	xyz789uvw012
+localhost	FALSE	/	FALSE	0	csrf_token	test_csrf_token_123
