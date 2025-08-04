@@ -90,6 +90,13 @@ export function getScreenshotUrl(screenshotId: number): string {
 }
 
 /**
+ * Get evidence screenshot file URL
+ */
+export function getEvidenceScreenshotUrl(captureId: string): string {
+  return `${API_BASE_URL}/evidence-timeline/screenshots/${captureId}`
+}
+
+/**
  * Delete a screenshot
  */
 export async function deleteScreenshot(screenshotId: number): Promise<void> {

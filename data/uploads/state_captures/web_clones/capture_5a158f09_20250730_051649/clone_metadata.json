@@ -1,0 +1,21 @@
+{
+  "clone_name": "capture_5a158f09_20250730_051649",
+  "original_url": "https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr",
+  "start_time": "2025-07-30T05:16:49.549508",
+  "clone_dir": "/app/uploads/state_captures/web_clones/capture_5a158f09_20250730_051649",
+  "success": true,
+  "error": null,
+  "files_downloaded": 1,
+  "total_size": 8437,
+  "metadata": {
+    "title": "Facebook Access Restricted",
+    "description": "Facebook blocked access due to anti-scraping protection",
+    "status_code": 400,
+    "content_type": "text/html",
+    "main_html_file": "index.html",
+    "error_type": "facebook_protection",
+    "original_url": "https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr"
+  },
+  "partial": true,
+  "end_time": "2025-07-30T05:16:49.707394"
+}

@@ -66,6 +66,16 @@ if (-not (Test-Path "./docker-compose.yml")) {
     exit 1
 }
 
+# Verificar que nerdctl esté disponible
+try {
+    $null = nerdctl version
+    Write-Host "✅ nerdctl está disponible" -ForegroundColor Green
+} catch {
+    Write-Host "❌ Error Crítico: nerdctl no está disponible o no funciona." -ForegroundColor Red
+    Write-Host "💡 Asegúrate de que nerdctl esté instalado y configurado correctamente." -ForegroundColor Yellow
+    exit 1
+}
+
 # ======================================================================
 ## 1. Detención y Limpieza Profunda del Entorno Anterior
 # ======================================================================
@@ -73,29 +83,51 @@ Write-Host "`n🧹 Iniciando fase de limpieza profunda..." -ForegroundColor Cyan
 
 # --- Detener y eliminar contenedores ---
 Write-Host "🔍 Buscando contenedores existentes de Aura Shield..." -ForegroundColor Cyan
-$containers = nerdctl ps -a --format "{{.Names}}" | Where-Object { $_ -match "aura_shield" }
-
-if ($containers) {
-    Write-Host "📋 Contenedores encontrados: $($containers -join ', ')" -ForegroundColor Yellow
+try {
+    $containers = nerdctl ps -a --format "{{.Names}}" | Where-Object { $_ -match "aura_shield" }
     
-    foreach ($container in $containers) {
-        $stopped = Invoke-CommandWithTimeout -Command "nerdctl stop $container" -TimeoutSeconds 20 -Description "Detener $container"
-        if (-not $stopped) {
-            Invoke-CommandWithTimeout -Command "nerdctl kill $container" -TimeoutSeconds 10 -Description "Forzar detención (kill) de $container"
+    if ($containers) {
+        Write-Host "📋 Contenedores encontrados: $($containers -join ', ')" -ForegroundColor Yellow
+        
+        foreach ($container in $containers) {
+            Write-Host "🛑 Deteniendo contenedor: $container" -ForegroundColor Yellow
+            $stopped = Invoke-CommandWithTimeout -Command "nerdctl stop $container" -TimeoutSeconds 20 -Description "Detener $container"
+            if (-not $stopped) {
+                Write-Host "⚡ Forzando detención de $container" -ForegroundColor Red
+                Invoke-CommandWithTimeout -Command "nerdctl kill $container" -TimeoutSeconds 10 -Description "Forzar detención (kill) de $container"
+            }
+            Invoke-CommandWithTimeout -Command "nerdctl rm -f $container" -TimeoutSeconds 10 -Description "Eliminar $container"
         }
-        Invoke-CommandWithTimeout -Command "nerdctl rm -f $container" -TimeoutSeconds 10 -Description "Eliminar $container"
+    } else {
+        Write-Host "ℹ️ No se encontraron contenedores de Aura Shield para detener." -ForegroundColor Blue
     }
-} else {
-    Write-Host "ℹ️ No se encontraron contenedores de Aura Shield para detener." -ForegroundColor Blue
+} catch {
+    Write-Host "⚠️ Error al buscar contenedores: $($_.Exception.Message)" -ForegroundColor Yellow
 }
 
 # --- Eliminar imágenes para forzar reconstrucción ---
 Write-Host "🗑️ Eliminando imágenes antiguas de Aura Shield..." -ForegroundColor Cyan
 try {
-    $auraImages = nerdctl images --format "{{.Repository}}:{{.Tag}}" | Where-Object { $_ -match "auraproject" }
+    # Buscar imágenes de diferentes formas para asegurar que se encuentren
+    $auraImages = @()
+    
+    # Buscar por nombre de repositorio
+    $images1 = nerdctl images --format "{{.Repository}}:{{.Tag}}" | Where-Object { $_ -match "aura" -or $_ -match "auraproject" -or $_ -match "aura_shield" }
+    $auraImages += $images1
+    
+    # Buscar por nombre de imagen
+    $images2 = nerdctl images --format "{{.Repository}}" | Where-Object { $_ -match "aura" -or $_ -match "auraproject" -or $_ -match "aura_shield" }
+    $auraImages += $images2
+    
+    # Eliminar duplicados
+    $auraImages = $auraImages | Sort-Object -Unique
+    
     if ($auraImages) {
+        Write-Host "📋 Imágenes encontradas: $($auraImages -join ', ')" -ForegroundColor Yellow
         foreach ($image in $auraImages) {
-            Invoke-CommandWithTimeout -Command "nerdctl rmi -f $image" -Description "Eliminar imagen $image"
+            if ($image -and $image -ne "<none>") {
+                Invoke-CommandWithTimeout -Command "nerdctl rmi -f $image" -Description "Eliminar imagen $image"
+            }
         }
     } else {
          Write-Host "ℹ️ No se encontraron imágenes de Aura Shield para eliminar." -ForegroundColor Blue
@@ -106,9 +138,13 @@ try {
 
 # --- Limpiar redes y recursos del sistema ---
 Write-Host "🌐 Eliminando redes antiguas..." -ForegroundColor Cyan
-$networks = nerdctl network ls --format "{{.Name}}" | Where-Object { $_ -match "aura" }
-foreach ($network in $networks) {
-    Invoke-CommandWithTimeout -Command "nerdctl network rm $network" -Description "Eliminar red $network"
+try {
+    $networks = nerdctl network ls --format "{{.Name}}" | Where-Object { $_ -match "aura" -or $_ -match "aura_shield" }
+    foreach ($network in $networks) {
+        Invoke-CommandWithTimeout -Command "nerdctl network rm $network" -Description "Eliminar red $network"
+    }
+} catch {
+    Write-Host "⚠️ Error al eliminar redes: $($_.Exception.Message)" -ForegroundColor Yellow
 }
 
 Write-Host "🧹 Purgando recursos huérfanos del sistema (volúmenes, etc.)..." -ForegroundColor Cyan
@@ -120,11 +156,15 @@ Invoke-CommandWithTimeout -Command "nerdctl system prune -f --volumes" -Descript
 Write-Host "`n🔧 Verificando configuración de Nginx..." -ForegroundColor Cyan
 if (Test-Path "./frontend/nginx.conf") {
     $nginxContent = Get-Content "./frontend/nginx.conf" -Raw
-    if ($nginxContent -match "http://backend:8000") {
+    # Corregir la verificación para usar el nombre correcto del servicio backend
+    if ($nginxContent -match "http://aura_shield_backend:8000") {
         Write-Host "✅ nginx.conf ya está configurado correctamente." -ForegroundColor Green
     } else {
-        Write-Host "⚠️ nginx.conf tiene una configuración obsoleta. Corrigiendo..." -ForegroundColor Yellow
-        $nginxContent = $nginxContent -replace "http://aura_backend_v2:8000", "http://backend:8000"
+        Write-Host "⚠️ nginx.conf tiene una configuración incorrecta. Corrigiendo..." -ForegroundColor Yellow
+        # Reemplazar cualquier configuración incorrecta con la correcta
+        $nginxContent = $nginxContent -replace "http://backend:8000", "http://aura_shield_backend:8000"
+        $nginxContent = $nginxContent -replace "http://aura_backend_v2:8000", "http://aura_shield_backend:8000"
+        $nginxContent = $nginxContent -replace "http://aura_backend:8000", "http://aura_shield_backend:8000"
         $nginxContent | Set-Content "./frontend/nginx.conf"
         Write-Host "✅ Configuración de nginx.conf corregida." -ForegroundColor Green
     }
@@ -139,6 +179,7 @@ if (Test-Path "./frontend/nginx.conf") {
 Write-Host "`n🏗️ Reconstruyendo y desplegando toda la pila de servicios..." -ForegroundColor Cyan
 try {
     # Usar --build y --force-recreate para asegurar que todo se cree desde cero
+    Write-Host "🔨 Ejecutando nerdctl compose up..." -ForegroundColor Yellow
     $composeOutput = nerdctl compose -f ./docker-compose.yml up --build --force-recreate -d 2>&1
     
     if ($LASTEXITCODE -eq 0) {
@@ -147,6 +188,8 @@ try {
         Write-Host "❌ Error crítico al ejecutar 'nerdctl compose up'." -ForegroundColor Red
         Write-Host "📋 Salida del comando:" -ForegroundColor Yellow
         Write-Host $composeOutput
+        Write-Host "`n🔍 Verificando logs de los contenedores..." -ForegroundColor Cyan
+        nerdctl compose logs --tail 20
         exit 1
     }
 } catch {
@@ -159,11 +202,15 @@ try {
 # ======================================================================
 Write-Host "`n📊 Verificando el estado del nuevo entorno..." -ForegroundColor Cyan
 Write-Host "⏳ Esperando a que los contenedores se estabilicen..." -ForegroundColor Yellow
-Start-Sleep -Seconds 10 # Dar un tiempo inicial para que los contenedores arranquen
+Start-Sleep -Seconds 15 # Aumentar el tiempo de espera para contenedores más lentos
 
 # --- Verificar estado final ---
 Write-Host "📊 Estado final de los contenedores:" -ForegroundColor Cyan
-nerdctl ps --filter "name=aura_shield" --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+try {
+    nerdctl ps --filter "name=aura_shield" --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+} catch {
+    Write-Host "⚠️ Error al mostrar el estado de los contenedores: $($_.Exception.Message)" -ForegroundColor Yellow
+}
 
 # --- Verificar conectividad ---
 Write-Host "🌐 Verificando conectividad a los servicios..." -ForegroundColor Cyan
@@ -175,32 +222,45 @@ try {
         Write-Host "✅ Frontend accesible en http://localhost:3000" -ForegroundColor Green
     } else {
         Write-Host "⚠️ Frontend NO responde en el puerto 3000." -ForegroundColor Yellow
+        Write-Host "🔍 Verificando logs del frontend..." -ForegroundColor Cyan
+        nerdctl logs aura_shield_frontend --tail 10
     }
     
     if ($backendTest) {
         Write-Host "✅ Backend accesible en http://localhost:8000" -ForegroundColor Green
     } else {
         Write-Host "⚠️ Backend NO responde en el puerto 8000." -ForegroundColor Yellow
+        Write-Host "🔍 Verificando logs del backend..." -ForegroundColor Cyan
+        nerdctl logs aura_shield_backend --tail 10
     }
 } catch {
     Write-Host "ℹ️ No se pudo verificar la conectividad automáticamente (Test-NetConnection no disponible)." -ForegroundColor Blue
+    Write-Host "🔍 Verificando logs de todos los contenedores..." -ForegroundColor Cyan
+    nerdctl compose logs --tail 10
 }
 
 # ======================================================================
 ## 5. Diagnóstico y Finalización
 # ======================================================================
 # --- Mostrar logs de contenedores que hayan fallado ---
-$failedContainers = nerdctl ps -a --filter "status=exited" --filter "name=aura_shield" --format "{{.Names}}"
+try {
+    $failedContainers = nerdctl ps -a --filter "status=exited" --filter "name=aura_shield" --format "{{.Names}}"
 
-if ($failedContainers) {
-    Write-Host "`n🚨 ¡ATENCIÓN! Se detectaron contenedores que fallaron al iniciar." -ForegroundColor Red
-    foreach ($container in $failedContainers) {
-        Write-Host "📋 Logs recientes de '$container' (contenedor fallido):" -ForegroundColor Yellow
-        nerdctl logs --tail 20 $container
-        Write-Host "--------------------------------------------------------" -ForegroundColor Gray
+    if ($failedContainers) {
+        Write-Host "`n🚨 ¡ATENCIÓN! Se detectaron contenedores que fallaron al iniciar." -ForegroundColor Red
+        foreach ($container in $failedContainers) {
+            Write-Host "📋 Logs recientes de '$container' (contenedor fallido):" -ForegroundColor Yellow
+            nerdctl logs --tail 20 $container
+            Write-Host "--------------------------------------------------------" -ForegroundColor Gray
+        }
+    } else {
+        Write-Host "✅ Todos los contenedores están ejecutándose correctamente." -ForegroundColor Green
     }
+} catch {
+    Write-Host "⚠️ Error al verificar contenedores fallidos: $($_.Exception.Message)" -ForegroundColor Yellow
 }
 
 Write-Host "`n🎉 ¡Proceso de Reconstrucción Total Completado! 🎉" -ForegroundColor Green
 Write-Host "🌐 Accede a la aplicación en: http://localhost:3000" -ForegroundColor Cyan
 Write-Host "📚 La documentación de la API debería estar en: http://localhost:8000/api/docs" -ForegroundColor Cyan
+Write-Host "🔧 Si hay problemas, ejecuta: nerdctl compose logs" -ForegroundColor Yellow

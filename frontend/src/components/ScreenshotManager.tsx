@@ -24,9 +24,6 @@ import {
   Avatar,
   Switch,
   FormControlLabel,
-  ImageList,
-  ImageListItem,
-  ImageListItemBar,
 } from '@mui/material'
 import {
   CameraAlt as CameraIcon,
@@ -34,7 +31,7 @@ import {
   Delete as DeleteIcon,
   Visibility as VisibilityIcon,
   Close as CloseIcon,
-  CheckCircle as CheckCircleIcon,
+
   Error as ErrorIcon,
   Timer as TimerIcon,
 } from '@mui/icons-material'
@@ -220,12 +217,24 @@ const ScreenshotManager: React.FC<ScreenshotManagerProps> = ({
 
   return (
     <Box>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <CameraIcon />
-          Screenshots ({screenshots.length})
-        </Typography>
+      {/* Header - Compact for sub-tab integration */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Chip 
+            label={`${screenshots.length} screenshots`} 
+            color="primary" 
+            variant="outlined" 
+            size="small"
+          />
+          {scheduledTasks.length > 0 && (
+            <Chip 
+              label={`${scheduledTasks.length} scheduled`} 
+              color="secondary" 
+              variant="outlined" 
+              size="small"
+            />
+          )}
+        </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Button
             variant="outlined"
@@ -329,80 +338,151 @@ const ScreenshotManager: React.FC<ScreenshotManagerProps> = ({
         </Box>
       )}
 
-      {/* Screenshots Grid */}
+      {/* Screenshots Grid with Enhanced Preview */}
       {!loading && (
         <Box>
           {screenshots.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: 8 }}>
-              <CameraIcon sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
-              <Typography variant="h6" color="text.secondary" gutterBottom>
-                No screenshots taken
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                Take your first screenshot to start monitoring
-              </Typography>
-              <Button variant="contained" startIcon={<CameraIcon />} onClick={() => setScreenshotDialogOpen(true)}>
-                Take Screenshot
-              </Button>
-            </Box>
+            <Card variant="outlined">
+              <CardContent sx={{ textAlign: 'center', py: 6 }}>
+                <CameraIcon sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
+                <Typography variant="h6" color="text.secondary" gutterBottom>
+                  No screenshots taken
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                  Take your first screenshot to start monitoring this threat
+                </Typography>
+                <Button variant="contained" startIcon={<CameraIcon />} onClick={() => setScreenshotDialogOpen(true)}>
+                  Take Screenshot
+                </Button>
+              </CardContent>
+            </Card>
           ) : (
-            <ImageList variant="masonry" cols={3} gap={8}>
+            <Grid container spacing={2}>
               {screenshots.map((screenshot) => (
-                <ImageListItem key={screenshot.id}>
-                  <img
-                    src={getScreenshotUrl(screenshot.id)}
-                    alt={screenshot.page_title || 'Screenshot'}
-                    loading="lazy"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => handlePreviewScreenshot(screenshot)}
-                  />
-                  <ImageListItemBar
-                    title={screenshot.page_title || 'No title'}
-                    subtitle={
-                      <Box>
-                        <Typography variant="caption" display="block">
-                          {formatDate(screenshot.taken_at)}
-                        </Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                          <Chip
-                            label={getScreenshotTypeDisplayName(screenshot.screenshot_type)}
-                            color={getScreenshotTypeColor(screenshot.screenshot_type) as any}
+                <Grid item xs={12} sm={6} md={4} key={screenshot.id}>
+                  <Card 
+                    sx={{ 
+                      height: '100%',
+                      transition: 'all 0.2s ease-in-out',
+                      '&:hover': {
+                        transform: 'translateY(-2px)',
+                        boxShadow: 3
+                      }
+                    }}
+                  >
+                    <Box sx={{ position: 'relative' }}>
+                      <img
+                        src={getScreenshotUrl(screenshot.id!)}
+                        alt={screenshot.page_title || 'Screenshot'}
+                        loading="lazy"
+                        style={{ 
+                          width: '100%', 
+                          height: '200px', 
+                          objectFit: 'cover',
+                          cursor: 'pointer',
+                          borderTopLeftRadius: '4px',
+                          borderTopRightRadius: '4px'
+                        }}
+                        onClick={() => handlePreviewScreenshot(screenshot)}
+                      />
+                      <Box sx={{ 
+                        position: 'absolute', 
+                        top: 8, 
+                        right: 8, 
+                        display: 'flex', 
+                        gap: 0.5 
+                      }}>
+                        <Tooltip title="View Full Size">
+                          <IconButton
                             size="small"
+                            sx={{ 
+                              bgcolor: 'rgba(0, 0, 0, 0.6)', 
+                              color: 'white',
+                              '&:hover': { bgcolor: 'rgba(0, 0, 0, 0.8)' }
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handlePreviewScreenshot(screenshot)
+                            }}
+                          >
+                            <VisibilityIcon sx={{ fontSize: 18 }} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Delete Screenshot">
+                          <IconButton
+                            size="small"
+                            sx={{ 
+                              bgcolor: 'rgba(0, 0, 0, 0.6)', 
+                              color: 'white',
+                              '&:hover': { bgcolor: 'rgba(0, 0, 0, 0.8)' }
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleDeleteScreenshot(screenshot)
+                            }}
+                          >
+                            <DeleteIcon sx={{ fontSize: 18 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                      <Box sx={{ 
+                        position: 'absolute', 
+                        top: 8, 
+                        left: 8 
+                      }}>
+                        {screenshot.success === 'true' ? (
+                          <Chip
+                            label="Success"
+                            color="success"
+                            size="small"
+                            sx={{ bgcolor: 'rgba(76, 175, 80, 0.9)', color: 'white' }}
                           />
-                          {screenshot.success === 'true' ? (
-                            <CheckCircleIcon color="success" sx={{ fontSize: 16 }} />
-                          ) : (
-                            <ErrorIcon color="error" sx={{ fontSize: 16 }} />
-                          )}
-                        </Box>
+                        ) : (
+                          <Chip
+                            label="Failed"
+                            color="error"
+                            size="small"
+                            sx={{ bgcolor: 'rgba(244, 67, 54, 0.9)', color: 'white' }}
+                          />
+                        )}
                       </Box>
-                    }
-                    actionIcon={
-                      <Box>
-                        <IconButton
-                          sx={{ color: 'rgba(255, 255, 255, 0.54)' }}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handlePreviewScreenshot(screenshot)
-                          }}
-                        >
-                          <VisibilityIcon />
-                        </IconButton>
-                        <IconButton
-                          sx={{ color: 'rgba(255, 255, 255, 0.54)' }}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleDeleteScreenshot(screenshot)
-                          }}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
+                    </Box>
+                    <CardContent sx={{ p: 2 }}>
+                      <Typography 
+                        variant="subtitle2" 
+                        sx={{ 
+                          fontWeight: 600, 
+                          mb: 1,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        {screenshot.page_title || 'No title'}
+                      </Typography>
+                      <Typography 
+                        variant="caption" 
+                        color="text.secondary" 
+                        sx={{ display: 'block', mb: 1 }}
+                      >
+                        {formatDate(screenshot.taken_at)}
+                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                        <Chip
+                          label={getScreenshotTypeDisplayName(screenshot.screenshot_type)}
+                          color={getScreenshotTypeColor(screenshot.screenshot_type) as any}
+                          size="small"
+                          variant="outlined"
+                        />
+                        <Typography variant="caption" color="text.secondary">
+                          {formatFileSize(screenshot.file_size || 0)}
+                        </Typography>
                       </Box>
-                    }
-                  />
-                </ImageListItem>
+                    </CardContent>
+                  </Card>
+                </Grid>
               ))}
-            </ImageList>
+            </Grid>
           )}
         </Box>
       )}
@@ -566,7 +646,7 @@ const ScreenshotManager: React.FC<ScreenshotManagerProps> = ({
               </Box>
               <Box sx={{ textAlign: 'center' }}>
                 <img
-                  src={getScreenshotUrl(selectedScreenshot.id)}
+                  src={getScreenshotUrl(selectedScreenshot.id!)}
                   alt={selectedScreenshot.page_title || 'Screenshot'}
                   style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }}
                 />

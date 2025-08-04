@@ -1,0 +1,26 @@
+{
+  "capture_id": "5a158f09_20250730_051609",
+  "url": "https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr",
+  "timestamp": "2025-07-30T05:16:09.304967",
+  "capture_type": "screenshot",
+  "threat_id": 1,
+  "profile_id": null,
+  "screenshot": {
+    "success": true,
+    "screenshot_path": "/app/uploads/state_captures/screenshots/(www_facebook_com).png",
+    "filename": "(www_facebook_com).png",
+    "url": "https://www.facebook.com/share/g/16DrXY1sLQ/?mibextid=wwXIfr",
+    "status_code": 400,
+    "timestamp": "2025-07-30T05:16:09.602454",
+    "retry_count": 0,
+    "error": null,
+    "domain": "www.facebook.com",
+    "title": "Error",
+    "description": "",
+    "keywords": "",
+    "content_length": 1542
+  },
+  "web_clone": null,
+  "success": true,
+  "errors": []
+}

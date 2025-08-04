@@ -56,7 +56,7 @@ import {
   PLATFORM_OPTIONS,
 } from '../services/threatService'
 import { getProtectedProfiles } from '../services/protectedProfileService'
-import ScreenshotManager from '../components/ScreenshotManager'
+
 import StateCaptureManager from '../components/StateCaptureManager'
 
 const Threats: React.FC = () => {
@@ -606,9 +606,7 @@ const Threats: React.FC = () => {
             <Box sx={{ mt: 2 }}>
               <Tabs value={activeTab} onChange={(_, newValue) => setActiveTab(newValue)} sx={{ borderBottom: 1, borderColor: 'divider' }}>
                 <Tab label="Threat Details" />                
-                <Tab label="Screenshots" />
                 <Tab label="State Capture" />
-            
               </Tabs>
 
               {/* Threat Details Tab */}
@@ -804,22 +802,8 @@ const Threats: React.FC = () => {
                 </Box>
               )}
 
-              {/* Screenshots Tab */}
-              {activeTab === 1 && editingThreat && (
-                <Box sx={{ mt: 2 }}>
-                  <ScreenshotManager
-                    threatId={editingThreat.id}
-                    url={editingThreat.url || undefined}
-                    onScreenshotUpdate={() => {
-                      // Refresh threat data when screenshots are updated
-                      loadThreats();
-                    }}
-                  />
-                </Box>
-              )}
-
               {/* State Capture Tab */}
-              {activeTab === 2 && editingThreat && (
+              {activeTab === 1 && editingThreat && (
                 <Box sx={{ mt: 2 }}>
                   <StateCaptureManager
                     threatId={editingThreat.id}

@@ -1,0 +1,27 @@
+{
+  "capture_id": "aab7ddd9_20250730_022111",
+  "url": "https://httpbin.org/html?test=1",
+  "timestamp": "2025-07-30T02:21:11.960461",
+  "capture_type": "screenshot",
+  "threat_id": null,
+  "profile_id": null,
+  "screenshot": {
+    "success": true,
+    "screenshot_path": "/app/uploads/state_captures/screenshots/(httpbin_org).png",
+    "filename": "(httpbin_org).png",
+    "url": "https://httpbin.org/html?test=1",
+    "status_code": 200,
+    "timestamp": "2025-07-30T02:21:13.081860",
+    "retry_count": 0,
+    "error": null,
+    "domain": "httpbin.org",
+    "title": "No title",
+    "description": "",
+    "keywords": "",
+    "content_length": 3739,
+    "id": 16
+  },
+  "web_clone": null,
+  "success": true,
+  "errors": []
+}
